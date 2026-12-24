@@ -2,155 +2,164 @@
 
 *Spoken only inside the mountain.*
 
-Status: **planning finished, nothing built.** Written 24 December 2026, then attacked by AI reviewers in two rounds and corrected. No human expert has reviewed it.
+Status: **planning. No product code exists.** Written 24 December 2026. It replaces an earlier plan for a secrets vault, which was dropped because open source tools already cover its parts.
 Read [docs/DESIGN.md](docs/DESIGN.md) before starting a milestone.
 
 ## The goal
 
-A team's encrypted vault and the proof of how it is used, in one tool with no server to rent. Software uses secrets it never holds, under rules signed offline, and teammates can check the record.
+One suite, one question: **it's locked, so what does it still give away?** Point Khuzdul at your own encrypted files, database, API or service. It tells you in plain words what someone without the key can still work out, how sure it is, and what a fix would close and cost.
 
-**First users:** teams of two to ten people whose automation or coding agents call paid or powerful APIs, and who must be able to show what used which key. People working alone are supported, but the ledger protects them less.
+Ordinary scanners look for doors left open. Khuzdul listens at the doors you locked.
+
+**First users:** developers who encrypt database columns or keep encrypted folders and backups somewhere they do not fully trust, and need to know what those copies reveal.
+
+## What each area becomes
+
+| Asked for | In the plan | What already exists | When |
+|---|---|---|---|
+| Databases | What protected columns in a dump still reveal | Published attacks and research code. No tool found that reports on your own dump | M1, released in M3 |
+| Files | What a locked folder still reveals, including public software inside it | trycrypt does basic checks for Cryptomator only | M2, released in M3 |
+| APIs | Whether a stranger can tell that something hidden exists | Parlov does "exists or not" for one object. The wider method was published in 2011 | M4, if Step 0 and D7 say go |
+| Services and ports | What a login port tells someone without a password | **Weakest fit.** TSA and sidecheck cover traffic size and timing | M5, if Step 0 and D7 say go |
+| Encrypted secrets in git | What a removed teammate can still read | One person's project already does the core | M7, if D4 is yes |
+| Protection | Rehearse a fix, prove it worked, stop a worse copy leaving | Baselines and gates exist in other tools | M1 onward, gate in M6 |
+
+**On the rule that no open source tool may exist:** we found none for the whole, or for the database report. Parts of the other areas exist. Databases, folders and git use one engine, the reader; APIs and services use another, the twin test.
 
 ## Decisions
 
 | # | Decision | Status |
 |---|---|---|
-| D1 | Build a secrets vault and machine protocol from the owner's brief | Agreed |
-| D2 | Focus on *vault and proof in one tool*. Cut human chat. Configs can be stored, but programs that read them do hold them | **Owner to confirm before M0** |
-| D3 | Public product name | **Owner to decide before M4.** Working name: Khuzdul. See [BRAND.md](docs/BRAND.md) |
-| D4 | Go, age and ML-DSA-44; no cryptography of our own | Stands unless the owner objects |
-| D5 | Linux first for the Gate. Linux and macOS for the command line | Stands unless the owner objects |
-| D6 | "Experimental, do not use for production secrets" stays until an independent human review is published | Stands unless the owner objects |
-| D7 | Run the Step 0 check before building | **Owner to confirm.** Recommended |
-| D8 | Step 0 result: go, stop or waived | Not yet recorded |
-| D9 | Go/no-go result after M4 | Not yet recorded |
+| D1 | Build the outsider's-view self-check | Agreed 24 December 2026 |
+| D2 | Extend it to databases, APIs, services and ports | Asked for by the owner. Planned as two engines, without rebuilding port or vulnerability scanners |
+| D3 | Describe it as "a suite that shows what your locked data still gives away", not "a cybersecurity and encryption protection suite" | **Owner to confirm before M3.** Recommended, because it does not encrypt or block anything |
+| D4 | Include encrypted secrets in git, although a tool tied to one person's setup already does the core of it | **Owner to decide before M7.** Recommended as an exception, with credit |
+| D5 | Public name | **Owner to decide before M3.** See [BRAND.md](docs/BRAND.md) |
+| D6 | Step 0 result: go, narrow or stop | Not yet recorded |
+| D7 | Go/no-go after the first release | Not yet recorded |
+| D8 | Go; one self-contained program; no account, no server | Stands unless the owner objects |
 
 ## Order of work
 
-Step 0 → M0 → M1 → M2 → M3 → M4 **(first public release, then go/no-go)** → M5 → M6 → M7 → M8
+Step 0 → M1 → M2 → M3 **(first public release, then go/no-go)** → M4 → M5 → M6 → M7 → M8
 
-**The first useful stopping point is M4.** Earlier milestones are parts, not products.
+### Step 0. Is it true, and does anyone care?
+Throwaway scripts on fake data, kept outside this repository. Only conditions and results go into RESEARCH.md. The early numbers come mostly from data the tests made up themselves, so this comes first.
+- [ ] *Session.* **Database:** fill two real open source apps or libraries that encrypt columns with fake data, dump them, and read the dumps without the key
+- [ ] *Session.* **Database:** measure how the estimate falls as the outsider's public statistics get worse
+- [ ] *Session.* **Folder:** encrypt three realistic folders with real tools: a code project, a company share and a home folder
+- [ ] *Session.* **API:** repeat the twin test on a second app, with a control that creates and deletes a dummy record
+- [ ] *Session.* **Service:** repeat the login test on one service, with identical copies as the control and a stated error rate
+- [ ] *Session.* Search again for tools that already do this, and update RESEARCH.md
+- [ ] *Session.* Make one sample report from the fake data, and a short question sheet: Is this true? Did you know it? Would you change something?
+- [ ] *Owner.* Show both to three to five people who run a database or an encrypted folder
+- [ ] *Owner.* Record the result in D6
 
-### Step 0. Is it worth building?
-A throwaway test with fake keys, kept out of the product.
-- [ ] Run agent-custody in strict mode, credstore, and fnox with its sandbox. Write down what each cannot do that Khuzdul would
-- [ ] Join SOPS and agent-custody by hand and note where it hurts
-- [ ] Show the result and a one-page description to three to five people who run agents or automation in a team
+A reader **passes** if it gives at least one true finding that somebody asked did not already know.
 
-**Go on if** the gap is still real and at least two people name something they would use it for. The owner can also choose to build it for its own sake. That is a fine reason, and should be written here.
+| Would change something | Readers that pass | D6 |
+|---|---|---|
+| Two or more people | Both | **Go** |
+| Two or more people | One | **Narrow** to that one |
+| Anyone | None | **Stop** |
+| Fewer than two people | Any | **Stop** |
 
-### M0. Foundations
-Write the rules before the code.
-- [ ] Go module, CI, pinned dependencies, licence checks
-- [ ] Byte-level specification of every file in DESIGN section 7 and of ledger entries, under the neutral name `hold/v1`
-- [ ] Re-check the December 2026 cryptography advice
-- [ ] Attack vectors, written first:
-  - whole hold replaced with a new root; swapped, truncated and oversized files
-  - rollback of root, charter, rules and hall separately; old charter with a fresh bundle from a removed keeper
-  - fork at one version; skipped versions; merge that drops one side
-  - hall key from another epoch or hall; staging data replayed into production; partial removal; removed keeper's voided header; old rules with a new charter; expired charter
-  - stolen keeper key changing a destination; added recipient; missing recovery key
-  - quorum met by one key twice; signature reused for another purpose
-- [ ] Claims register: every public claim paired with the test that proves it
-- [ ] `SECURITY.md`, the notice about AI-written code, and the product name in one constant
+**If narrowed to folders,** M1 is the core plus the M2 folder reader, without the database items. **If narrowed to databases,** skip M2. Either way the demo has one sample.
+**The twin test is judged apart.** Drop M4 if no API finding survives the controls beyond "exists or not". Drop M5 if the service test shows only timing.
 
-**Done when** a second verifier, written in a separate session from the specification alone and given each vector's stated starting point (fingerprint and highest-seen marks), accepts every good vector and rejects every bad one; and CI runs the Wycheproof and CCTV vectors that exist for the primitives we use.
+### M1. The core and the database reader
+- [ ] Go module, CI, `SECURITY.md`, claims register
+- [ ] The shared rows, checks, findings and four confidence labels from DESIGN sections 4 and 5
+- [ ] Generated test dumps with recorded truth, written before the checks
+- [ ] Reader for plain PostgreSQL dumps, as a stream
+- [ ] `--suggest` proposes which columns look locked; the user confirms them in a small file (DESIGN section 4)
+- [ ] Checks: empty or filled, repeats, lengths, plain hashes (using a fake value Khuzdul makes), the same marker in two columns
+- [ ] Optional public statistics, giving three named scenarios for how many rows an outsider could label
+- [ ] Fix rehearsal on a copy: random instead of repeating encryption, padding, keyed hash. Each with its cost
+- [ ] `khuzdul look dump.sql`, as text and JSON
 
-### M1. The Secret Tongue (the vault)
-- [ ] `init` with two root keys, a recovery key and a printed root fingerprint
-- [ ] Offline signing by file: `request`, `show`, `sign`, `import`
-- [ ] `hall add`, `keeper add` and `remove`, `caller add` and `remove`, `charter renew`, `operation add`, `edit` and `remove`
-- [ ] `seal`, `reveal`, `merge`, `status`
-- [ ] Import from dotenv and SOPS
-- [ ] Recovery check, and documented recovery with stock `age`
+**Done when** each check finds every planted leak and is silent on every clean case in the test set; false findings on the Step 0 dumps are counted and published; number and ID columns are never suggested as locked in the test set; an ordinary email is refused as a planted value; a plain hash with no planted value is listed as "not checked"; a 10 GB dump is read in under 500 MB of memory; no cell contents appear in any output, log or error; and the reader survives 24 CPU-hours of fuzzing without a crash.
 
-**Done when** every M0 vector is refused with a clear message; `age` and `rage` can both recover a hall; root signing works on a computer with no network; and each parser survives 24 CPU-hours of fuzzing without a crash.
+### M2. The locked folder reader
+- [ ] Readers for rclone crypt and gocryptfs folders, without the password
+- [ ] Exact file sizes, folder shape, dates, and locked names that repeat
+- [ ] Matching against public software, using an offline list built from public packages, with a small list built in
+- [ ] "Could someone who has this document tell that I have it too?" A yes or no for one document the user supplies, always with the chance of a false match
+- [ ] Fix rehearsal: what a packed backup format would hide. Size padding is shown for comparison unless the tool really offers it
 
-### M2. The Stone Ledger
-Built and tested with a test Gate key.
-- [ ] Append, checkpoint, countersign, consistency proof and `ledger restart`, stored as plain files
-- [ ] `khuzdul-verify` as a separate program
-- [ ] `ledger show`, including how far it is countersigned
-- [ ] Checkpoint exchange through git or a file
+**Done when** sizes are exact for folders made by the real tools; it names software in unseen test folders at a published rate; it is run on at least 200 folders holding none of the listed software, with the number of false names published; single-file matches are always marked estimated; and the row, finding and report formats needed no change.
 
-**Done when** forged, truncated, reordered, forked and rolled-back ledgers are each detected by a device holding an earlier checkpoint; a restored Gate that is given a newer shared checkpoint refuses to run and can be recovered; and a test confirms that no secret, name or parameter reaches an entry.
+### M3. First public release (0.1), then stop and look
+- [ ] `khuzdul demo`: two locked samples built in, no setup and no network. It shows each finding, one fix rehearsed with before, after and cost, and the average success rate beside the sample
+- [ ] Offline single-page report for sharing, in the brand style, following the sharing rules in DESIGN section 10
+- [ ] A link in the report to a short feedback form that asks for no data. There is no telemetry
+- [ ] Invite the Step 0 people, and post in the communities of the supported tools where their rules allow
+- [ ] Install, usage and limits pages; every public claim in the register has a test
+- [ ] Signed releases with checksums
+- [ ] Settle D3 and D5
 
-### M3. The Gate
-- [ ] `khuzduld`, `gate add`, `gate remove` and `gate load`
-- [ ] Named HTTPS operations in brokered mode, intent before use, rate limits
-- [ ] Isolation report at startup
-- [ ] Hostile test suite:
-  - destination: redirect, DNS rebinding, metadata address, header and path smuggling, keeper changing the host
-  - response: raw, base64, Basic, gzip and split echo of the secret
-  - caller: user without a grant, wrong user, container with a colliding user ID, flood of requests
-  - state: `kill -9` at every step, full disk, restore from snapshot, expired charter
-  - host: writable program path, caller who can read a keeper key
+**Done when** someone who has never seen it gets a first finding within a minute of installing on Linux, macOS and Windows.
 
-**Done when** the guarantee in DESIGN section 4 passes the whole suite on a clean machine.
+**Go/no-go (D7), eight weeks after release. Go on if** at least five people outside the project ran it on their own data and at least two changed something because of it. Count only form replies and messages the owner records. Otherwise fix the reader or stop. Do not add areas to rescue it.
 
-### M4. First public release, 0.1
-- [ ] Installer for systemd that creates the users and sets ownership
-- [ ] `khuzdul run -- <command>`, tested against a second local user and a browser-style request
-- [ ] Demo: a hostile program fails to find the key, and a doctored ledger fails verification
-- [ ] README and terminal output in the project's visual style, with the monogram
-- [ ] Signed release with provenance and checksums
+### M4. The twin test for APIs
+Two groups of copies of your app, started on your own computer, that differ by one hidden record. Can a stranger tell them apart?
+- [ ] A separate command, so the reader stays free of network code
+- [ ] Start copies in containers with no way out to the internet; refuse any address Khuzdul did not create
+- [ ] Recipe file: how to start it, two fake accounts, the public data, the one secret
+- [ ] Requests taken from the app's API description
+- [ ] The three controls in DESIGN section 7
+- [ ] Findings grouped by cause; timing reported apart, with an error rate
+- [ ] Fix rehearsal on recorded replies, never in the app: hidden totals, uniform refusals, random IDs. Timing is "not rehearsed"
 
-**Done when** two of three outside testers get from the README to a verified first call in 30 minutes on a clean Ubuntu LTS machine, recovery key included.
+**Done when** it finds every planted leak in a sample app and is silent on the clean version and on all three controls; it runs on three unrelated open source apps with under 30 minutes of setup each; and any flaw found in them was reported privately first.
+**Stop if** fair controls leave only "exists or not" answers, which Parlov already covers.
 
-### Go or no-go
-Ask five people outside the project to use 0.1 with a test key and **a teammate who countersigns**.
-- **Continue** if at least three would keep it, and can say why over SOPS plus agent-custody, or fnox.
-- **Otherwise** offer the useful parts to those projects and stop, or change direction.
+### M5. Services and their ports
+Recipes for the twin test, not a new engine. Our part is what replies say and what stored settings change; other tools already measure timing.
+- [ ] Login recipes for one database and one cache: does the port reveal that an account exists, or that its password was set before a security setting was raised? Name the products here only once their maintainers have been told or the behaviour is confirmed as already public
+- [ ] After a fix, check content and timing separately. For timing, state the smallest gap the run could have seen
+- [ ] A short guide for writing a recipe for another service
 
-Re-check the tools in DESIGN section 1 here and at every later milestone.
+**Done when** both work from ready-made recipes, repeated runs agree at a stated error rate, and the report says the timing was measured locally and may not survive a real network.
+**Stop if** only timing findings remain, each new service takes days, or results change between runs.
 
-### M5. Deep-Delve, complete
-- [ ] M-of-N root, root rotation, `drill`
-- [ ] Printed recovery key, and QR for small requests
-- [ ] Optional YubiKey as an extra factor. **Needs the owner to buy two tokens**
+### M6. The Stone Ledger: stop it getting worse
+- [ ] Save what was found as a baseline, following DESIGN section 10. It compares kinds of finding and bands, not raw counts
+- [ ] `khuzdul look --against baseline`: what can be learned now that could not before
+- [ ] A pass or fail result for scripts, so a backup or release can be held back
 
-**Done when** a 2-of-3 ceremony works offline, a tampered request is refused, and a lost root key can be replaced using the others.
+**Done when** unchanged input never changes the result over 100 runs; 100 dumps with 10% more rows of the same kind fail it no more often than a published rate; and a planted new leak always fails it. Timing findings stay out until they meet the same bar.
 
-### M6. Signing without release
-- [ ] AWS SigV4 (signed mode)
-- [ ] GitHub App tokens (minted mode)
-- [ ] Gate reveal (revealed mode), off by default, for programs that must read a value
-- [ ] Streaming responses, if testers asked for them
+### M7. Encrypted secrets in git
+Only if D4 is yes. Start by contacting the authors of the existing work.
+- [ ] Reader for SOPS files and their git history, without the key
+- [ ] Which secrets a removed person could read and that have not changed since
+- [ ] Warn when removing someone did not stop them reading future secrets
+- [ ] Values whose content can be read from length alone, such as yes or no, without printing them
 
-**Done when** each recipe passes its own hostile suite, and the ledger and command line show the correct mode. Postgres and SSH certificates wait for real demand.
-
-### M7. The tongue between machines
-- [ ] Enrolment by one-time code, then GitHub Actions OIDC
-- [ ] Signed remote requests with writs that travel, and a published protocol specification with vectors
-- [ ] Sealed messages between enrolled machines
-- [ ] A small symbolic model of the writ exchange, checked by removing each defence in turn
-
-**Done when** a GitHub Actions job performs an operation through a Gate on another machine without the secret entering the runner; and expired, replayed or altered requests, and 100 parallel uses of one writ, are handled correctly.
+**Done when** it is right on generated histories covering SOPS's edit, rotate and update-keys commands, plus merges and values changed and set back; and says "cannot tell" where the evidence runs out.
 
 ### M8. 1.0
-- [ ] Independent human review of the format and the Gate, published with fixes
-- [ ] Format frozen after a fresh look at the algorithms, with `migrate` tested
-- [ ] Reproducible builds
-- [ ] One-page website in the brand style
-- [ ] macOS Gate, if users ask for it
+- [ ] Independent human review published, with fixes
+- [ ] Stable report format
+- [ ] More readers and recipes only if they pass the entry test in DESIGN section 8. Candidates: MySQL and SQLite dumps, Cryptomator, git-crypt, object storage listings
 
-**Done when** all of the above are true. No date replaces the review.
+## Main risks
 
-## Biggest risks
-
-| Risk | Response |
+| Risk | What we do |
 |---|---|
-| The gap closes. agent-custody adds a vault, or fnox adds a signed ledger | Step 0, then a re-check at every milestone. Be ready to contribute instead |
-| People find separate OS users too much work | The installer does it. Watch testers do it at M4 |
-| AI-written security code nobody has reviewed | No cryptography of our own, small core, attack tests first, experimental until a human reviews it |
-| No money for a review | Initial audits quoted by OSTIF run from $30,000 to $200,000. NLnet does not fund AI-written code. Seek volunteer reviewers for the small core early |
-| Doing too much | M5 onwards starts only after a "go" |
+| Findings are true but dull | Step 0 tests this before any product code |
+| "Nothing found" is read as "safe" | Every report lists what was not checked; no overall score |
+| Impressive numbers from easy tests | Ranges, conditions beside every number, real apps in Step 0 |
+| Too much for one person | Two readers in the first release, then stop and look |
+| Someone runs it on stolen data | Local only, no recovered values, no guessing, no bulk mode. This reduces harm and cannot prevent it |
+| A fix does more harm than the leak | Show what stops working and what it costs, beside what it closes |
+| Another tool fills the gap | Search again at Step 0 and before M3 |
 
-## How to pick this up in a new session
+## How to pick this up
 
-1. Read `CLAUDE.md`, this file, and the DESIGN sections for the current milestone.
-2. **Do not start M0 until D2 is confirmed and D8 says go or waived. Do not start M5 until D9 says go.**
-3. Take the first milestone with unchecked boxes. Work one box at a time, attack tests before code.
-4. Tick a code box only when its test runs in CI. Tick a document box when the file is merged. Tick a test with people only when it happened.
-5. Record any changed decision in the table, with the reason.
-6. Never add a public claim without a line in the claims register.
+1. Read this file, `docs/DESIGN.md` and `CLAUDE.md`.
+2. **Do not start M1 until D6 says go or narrow, or M4 or M5 until D7 says go.** Only the owner fills these in.
+3. Take the first milestone with unchecked boxes. Write its tests first.
+4. Tick boxes in the same change as the work. If the design turns out wrong, change DESIGN.md in that change and say why.

@@ -1,51 +1,59 @@
 # Research behind the plan
 
-Gathered 24 December 2026 by AI research agents. **Checked** means the source was opened a second time and the claim confirmed while writing the plan. Everything else was reported by one agent with its source. Re-check anything before relying on it.
+Gathered 24 December 2026 by AI research agents. **Checked** means the source was opened a second time while writing the plan. Everything else was reported by an agent. Searches cannot prove that a tool does not exist. Re-check before relying on anything.
 
-## Existing tools
+## Closest existing work
 
-| Tool | What matters to us | |
+| Work | What it covers | What we did not find in it | |
+|---|---|---|---|
+| [trycrypt](https://github.com/7r13x3/trycrypt) (MIT) | Audits a Cryptomator vault from outside: sizes, dates, password strength | Other formats, matching public software, error rates, fix costs | Checked (README) |
+| [LAA4STE4SQL](https://github.com/ste4sql/LAA4STE4SQL) | Research scripts for attacks on encrypted SQL | A report on your own dump | Checked (README) |
+| [LEAKER](https://github.com/encryptogroup/LEAKER) | Evaluates published attacks on encrypted search | Reading a locked dump; it starts from readable data | |
+| [CipherSweet planner](https://github.com/paragonie/ciphersweet/blob/master/src/Planner/FieldIndexPlanner.php) | Suggests an index size from row counts | Uneven real data | |
+| [Parlov](https://github.com/gnufood/parlov) | Compares API replies for something that exists and something that does not | One hidden record's effect across a whole API | Checked (README) |
+| [Freiling and Schinzel, 2011](https://dl.ifip.org/db/conf/sec/sec2011/FreilingS11.pdf) | The twin-test method for web applications | Released code. Only the abstract was read | |
+| [TSA](https://github.com/kadron/tsa-tool) (GPL-3.0) | Measures what packet sizes and timing reveal, and mitigation | Reply contents, files, databases | Checked (README) |
+| [sidecheck](https://github.com/casablanque-code/sidecheck) (MIT) | Timing leaks in your own web service, with a baseline | Content, other protocols | Checked (README) |
+| [Diffy](https://github.com/opendiffy/diffy) (licence no longer open source) | Cancels noise by comparing two identical copies of a service | Privacy or timing | |
+| [OWASP ZAP check 40023](https://www.zaproxy.org/docs/alerts/40023/) | Different replies for valid and invalid usernames on web logins | Other protocols, stored settings | |
+| [vanixiets secret-rotation-report](https://github.com/cameronraysmith/vanixiets/tree/HEAD/pkgs/by-name/secret-rotation-report) | **Already finds SOPS secrets still known to a removed reader, without a key** | Use outside its author's own setup | |
+| [Encrypted blob forensics](https://github.com/j340m3/nixos/blob/HEAD/docs/wiki/concepts/encrypted-blob-forensics.md) | What two SOPS values prove without a key | It is a document, not a tool | Checked |
+| [sops-lint](https://github.com/eldpcn/sops-lint) | Finds plain-text mistakes in SOPS files | Removed people | |
+
+## Our early experiments
+
+Throwaway scripts by AI agents, on one machine, mostly with made-up data. They show what is worth testing properly. **None is a product claim.**
+
+| Test | Result | Caution |
 |---|---|---|
-| [agent-custody](https://github.com/svayatta/agent-custody) (Apache-2.0) | **Closest.** Signed grants, policy, and a Merkle log entry before the call. Its [threat model](https://github.com/svayatta/agent-custody/blob/HEAD/packages/receipts/docs/threat-model.md) says post-quantum signatures are "not present". The gateway's own keys come [from environment variables](https://github.com/svayatta/agent-custody/blob/HEAD/packages/receipts/docs/configuration.md). It has a vault for users' own credentials, not a team store | Checked |
-| [credstore](https://github.com/AymanBAHHOU/credstore) (licence not confirmed) | Broker under its own service account, approvals, hash-chained log | Checked |
-| [agent-secret-broker](https://github.com/roor0/agent-secret-broker) (reported MIT) | macOS broker under its own account, reads SOPS files, passes values to the tool's environment | Checked |
-| [fnox](https://github.com/jdx/fnox) (MIT) | age in git, no server, [proxy with placeholder credentials](https://fnox.jdx.dev/guide/proxy.html). Its [audit log](https://fnox.jdx.dev/guide/audit.html) is "not tamper-proof" and a failed write "never fails the read". Its optional [sandbox](https://fnox.jdx.dev/guide/proxy.html) leaves the proxy as the command's only way out | Checked |
-| [varlock](https://varlock.dev/guides/proxy/) (MIT) | Local proxy, same user as the agent: "raises the bar rather than being a hard boundary". Paired with a sandbox it "becomes a real one" | Checked |
-| [iron-proxy](https://github.com/ironsh/iron-proxy) (Apache-2.0) | Widest protocol support; structured JSON audit; intercepts TLS | Checked |
-| [Fly tokenizer](https://github.com/superfly/tokenizer) (Apache-2.0) | Seals a secret together with its allowed hosts | |
-| [Infisical Agent Vault](https://github.com/Infisical/agent-vault) | Standalone version no longer recommended by its makers | |
-| [HASP](https://github.com/gethasp/hasp) (Fair Core License, not open source) | HMAC-chained log, checkable only by someone who could also forge it | |
-| [SOPS](https://github.com/getsops/sops) (MPL-2.0) | The standard for secrets in git. We import from it | |
-| [OpenBao](https://github.com/openbao/openbao) (MPL-2.0) | The right answer for people who want a server | |
-| [SUDP paper](https://arxiv.org/abs/2604.24920) | Formal model of one-time authorised operations, close to our writs | |
+| Name public software from file sizes: 564 releases of 47 npm packages | Exact version 90%, right package 100%. After Padmé padding 71%; after rounding up to powers of two 20% | Simulated from gocryptfs's size formula. Each package had its own folder and was in the list |
+| Private home folder: 324 files, real rclone and gocryptfs | Exact sizes for every file. rclone's repeated locked names showed a yearly pattern, though not what it was | 3 of 10 single-file matches with public documents were wrong |
+| Encrypted country column, 20,000 fake rows in PostgreSQL | About 75% of rows could be labelled | Near the best case for the outsider. As their public statistics got worse it fell to 60%, 14%, then 2% |
+| Optional diagnosis field, seen through length alone | Found with 100% precision and 97% recall. Padding hid it, and made the column 3.4 times larger | The test data was built so that length mattered |
+| Twin test on one open source app, 398 requests per copy | No false alarms between identical copies; planted secrets changed 14 to 22 replies | Only 168 of 398 replies succeeded for the signed-in stranger. Mostly shifted ID numbers and "exists or not" answers. Fairer controls are needed |
+| Login ports of two common services | Some facts about accounts could be told apart without a password | Local connection only, and some cases needed special conditions. One fix cleared a content leak but not the timing |
+| SOPS, 40 generated repositories | 170 secrets flagged as known to a removed person, all correct | Clean histories. It missed 15 unchanged values, and could not judge 212 more in 60 repositories that used rotation. A reviewer found that SOPS keeps a value's IV on rotation, which gives better evidence than the test used |
+| Shared core, 41-line script | One set of rows and checks worked on a database dump, SOPS history and an rclone folder | Not scored against known truth. It missed a weak email hash because no fake value was planted |
 
-## Cryptography
-- Checked: [Filippo Valsorda's reading of the December 2026 US advisory](https://words.filippo.io/nsa-advisory/), that 256-bit elliptic curves are "likely broken or significantly weaker than we thought". It is an interpretation. The advisory itself could not be opened.
-- Checked: his [recommendations](https://words.filippo.io/right-answers): age with post-quantum keys, and ML-DSA-44 signatures.
-- Checked: [age 1.4.0](https://github.com/FiloSottile/age/releases/tag/v1.4.0), 1 December 2026. Go 1.27 adds `crypto/mldsa`, with context strings, and [ML-DSA support in TLS and certificates](https://go.dev/doc/go1.27).
-- age [does not authenticate the sender](https://words.filippo.io/age-authentication/), hence our own signatures.
-- [The Update Framework](https://theupdateframework.github.io/specification/latest/): the model for rollback and freshness.
-- [2026 study of attacks on password managers](https://eprint.iacr.org/2026/058): failures came from unbound context and unauthenticated keys.
-- Current YubiKeys have no post-quantum algorithms. The [age plugin's](https://github.com/str4d/age-plugin-yubikey/releases) ML-KEM seed can be extracted.
-- Test vectors: [Wycheproof](https://github.com/C2SP/wycheproof), [CCTV](https://github.com/C2SP/CCTV).
+Possible flaws seen in other projects are not named here. They need checking and private reports first.
 
-## Brokering
-- Caller-controlled destinations leaked stored keys in [LiteLLM, CVE-2026-84377](https://api.osv.dev/v1/vulns/CVE-2026-84377) and [Airflow, CVE-2026-146860](https://airflow.apache.org/security/cve-2026-146860/).
-- CI job memory is readable by malicious steps: [TanStack postmortem](https://tanstack.com/blog/npm-supply-chain-compromise-postmortem).
-- Request signing: [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html).
+## Dropped, and why
 
-## Ledger and offline signing
-- Checked: C2SP [cosignature format](https://github.com/C2SP/C2SP/blob/main/tlog-cosignature.md) says ML-DSA-44 "SHOULD be used for new deployments". The [checkpoint format](https://github.com/C2SP/C2SP/blob/main/tlog-checkpoint.md) lets a log sign for itself with it, and does not cover extension lines.
-- [Flaws in systemd's sealed journal](https://eprint.iacr.org/2023/867) were in its verifier and indexes, not its cryptography.
-- [SOPS advisories, August 2026](https://github.com/getsops/sops/security/advisories): a hostile file could direct a user's token to an attacker's server.
-- [PSBT](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0174.mediawiki): the model for offline signing requests.
-
-## Assurance and funding
-- Checked: [NLnet's AI policy](https://nlnet.nl/foundation/policies/generativeAI/2.0/) excludes AI-written code and documentation.
-- [OSTIF](https://ostif.org/get-an-audit/) quotes $30,000 to $200,000 for an initial audit.
-
-## The name
-- [Tolkien Estate FAQ](https://www.tolkienestate.com/frequently-asked-questions-and-links/) and the [Hobbit to Xymon rename](https://lists.xymon.com/xymon/2008-July/020417.html).
+- **Watching encrypted traffic sizes:** TSA and older research tools do it.
+- **Tracking revealed facts over releases, as a product:** [surface-watch](https://github.com/Nextron-Labs/surface-watch) and [CASM](https://github.com/G2CV/CASM) do it for hosts. We keep it as a feature.
+- **Linking services to one owner:** OnionScan and nmap do it.
+- **Encrypted container images:** few users, and tools exist for most parts.
+- **Searching a list for single documents in a private folder:** too many false matches. Kept only as a yes or no for one document the user supplies.
+- **The earlier secrets vault:** fnox, varlock, SOPS, agent-custody, OpenBao and others cover its parts.
+- **Other ideas searched:** decodable crash codes ([Deno](https://github.com/denoland/panic) and [Bun](https://github.com/oven-sh/bun.report) have them), a private dialect for cloud AI ([AInonymous](https://github.com/A-Som-Dev/ainonymous)).
 
 ## Review of this plan
-Four AI reviewers attacked the first draft: a cryptographer, an attacker, a fresh coding session and a market sceptic. They raised 46 issues, 11 of them blockers. The main corrections: destinations and grants are now signed offline, a hold needs a fingerprint from outside the repository, forks and removals have defined rules, the workload has its own OS user, and agent-custody was found and compared. Two fresh reviewers then checked the corrected version and found gaps in rollback, removal and restore rules, which were fixed in the text; that last round of fixes was not reviewed again. These are AI reviews, not an audit.
+
+The areas were tested by five AI agents, then attacked by three more, who dropped or shrank several. Three further AI reviewers read this plan and raised 30 issues, two of them blockers: a check that could have been used to look up real people, and possible flaws named beside products. The text was corrected; that last round of changes was not reviewed again. No human expert has reviewed any of it.
+
+## Background
+
+- Naveed, Kamara and Wright, 2015: the well-known study of inference attacks on encrypted database columns.
+- [Padmé and PURBs](https://github.com/dedis/purb): padding that limits what sizes reveal.
+- [Breaking and Fixing Content-Defined Chunking](https://eprint.iacr.org/2025/558): what encrypted backups reveal through piece sizes.
+- Name: [Tolkien Estate FAQ](https://www.tolkienestate.com/frequently-asked-questions-and-links/) and the [Hobbit to Xymon rename](https://lists.xymon.com/xymon/2008-July/020417.html).
