@@ -24,7 +24,7 @@ Hex values are a first proposal. Warnings and failures always use a word or symb
 - The Tolkien Estate claims copyright in his invented languages and scripts. **Cirth is one of those scripts**, so the brief's "Cirth Audit Ledger" is now the Stone Ledger, and all marks are original.
 - We use no words, runes, maps, quotations or character names from the books or films, and no "greedy dwarf" jokes.
 - "Khuzdul" is itself Tolkien's word. As a repository name the risk looks low. It rises for a product with its own site and brand. A similar project, the "Hobbit" monitor, was asked to rename and became Xymon.
-- **Options for D5:** (a) keep Khuzdul and accept a possible later rename; (b) keep it as the codename and launch under a coined name; (c) ask the Estate. **Recommended: (b)**, decided before the first public release, because renaming a security tool later costs trust.
+- **Options for D5:** (a) keep Khuzdul and accept a possible later rename; (b) keep it as the codename and launch under a coined name; (c) ask the Estate. **Agreed: (b)**, with the name chosen before the first public release, because renaming a security tool later costs trust.
 - The product name lives in one constant, so either choice is cheap until M3.
 
 README notice: *Loosely inspired by the idea of a secret dwarf language in J.R.R. Tolkien's fiction. Not affiliated with or endorsed by the Tolkien Estate or Middle-earth Enterprises.*

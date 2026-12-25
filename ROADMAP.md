@@ -21,7 +21,7 @@ Ordinary scanners look for doors left open. Khuzdul listens at the doors you loc
 | Files | What a locked folder still reveals, including public software inside it | trycrypt does basic checks for Cryptomator only | M2, released in M3 |
 | APIs | Whether a stranger can tell that something hidden exists | Parlov does "exists or not" for one object. The wider method was published in 2011 | M4, if Step 0 and D7 say go |
 | Services and ports | What a login port tells someone without a password | **Weakest fit.** TSA and sidecheck cover traffic size and timing | M5, if Step 0 and D7 say go |
-| Encrypted secrets in git | What a removed teammate can still read | One person's project already does the core | M7, if D4 is yes |
+| Encrypted secrets in git | What a removed teammate can still read | One person's project already does the core | M7 |
 | Protection | Rehearse a fix, prove it worked, stop a worse copy leaving | Baselines and gates exist in other tools | M1 onward, gate in M6 |
 
 **On the rule that no open source tool may exist:** we found none for the whole, or for the database report. Parts of the other areas exist. Databases, folders and git use one engine, the reader; APIs and services use another, the twin test.
@@ -32,9 +32,9 @@ Ordinary scanners look for doors left open. Khuzdul listens at the doors you loc
 |---|---|---|
 | D1 | Build the outsider's-view self-check | Agreed 24 December 2026 |
 | D2 | Extend it to databases, APIs, services and ports | Asked for by the owner. Planned as two engines, without rebuilding port or vulnerability scanners |
-| D3 | Describe it as "a suite that shows what your locked data still gives away", not "a cybersecurity and encryption protection suite" | **Owner to confirm before M3.** Recommended, because it does not encrypt or block anything |
-| D4 | Include encrypted secrets in git, although a tool tied to one person's setup already does the core of it | **Owner to decide before M7.** Recommended as an exception, with credit |
-| D5 | Public name | **Owner to decide before M3.** See [BRAND.md](docs/BRAND.md) |
+| D3 | Describe it as "a suite that shows what your locked data still gives away", not "a cybersecurity and encryption protection suite" | Agreed 25 December 2026, because it does not encrypt or block anything |
+| D4 | Include encrypted secrets in git, although a tool tied to one person's setup already does the core of it | Agreed 25 December 2026, as an exception to the "nothing exists" rule, with credit |
+| D5 | Public name | Agreed 25 December 2026: Khuzdul stays the codename, and the first release launches under a name of our own. **Owner to choose that name before M3.** See [BRAND.md](docs/BRAND.md) |
 | D6 | Step 0 result: go, narrow or stop | Not yet recorded |
 | D7 | Go/no-go after the first release | Not yet recorded |
 | D8 | Go; one self-contained program; no account, no server | Stands unless the owner objects |
@@ -96,7 +96,7 @@ A reader **passes** if it gives at least one true finding that somebody asked di
 - [ ] Invite the Step 0 people, and post in the communities of the supported tools where their rules allow
 - [ ] Install, usage and limits pages; every public claim in the register has a test
 - [ ] Signed releases with checksums
-- [ ] Settle D3 and D5
+- [ ] Choose the public name (D5)
 
 **Done when** someone who has never seen it gets a first finding within a minute of installing on Linux, macOS and Windows.
 
@@ -132,7 +132,7 @@ Recipes for the twin test, not a new engine. Our part is what replies say and wh
 **Done when** unchanged input never changes the result over 100 runs; 100 dumps with 10% more rows of the same kind fail it no more often than a published rate; and a planted new leak always fails it. Timing findings stay out until they meet the same bar.
 
 ### M7. Encrypted secrets in git
-Only if D4 is yes. Start by contacting the authors of the existing work.
+Start by contacting the authors of the existing work.
 - [ ] Reader for SOPS files and their git history, without the key
 - [ ] Which secrets a removed person could read and that have not changed since
 - [ ] Warn when removing someone did not stop them reading future secrets
