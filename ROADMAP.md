@@ -77,8 +77,9 @@ A reader **passes** if it gives at least one true finding that somebody asked di
 - [ ] Optional public statistics, giving three named scenarios for how many rows an outsider could label
 - [ ] Fix rehearsal on a copy: random instead of repeating encryption, padding, keyed hash. Each with its cost
 - [ ] `khuzdul look dump.sql`, as text and JSON
+- [ ] `khuzdul look -` reads a dump from standard input, so an encrypted backup can be decrypted straight into it and no readable copy touches the disk. Khuzdul writes no temporary copy. The usage page shows the pipe for PostgreSQL's custom-format dumps, which `pg_restore -f -` turns into plain SQL
 
-**Done when** each check finds every planted leak and is silent on every clean case in the test set; false findings on the Step 0 dumps are counted and published; number and ID columns are never suggested as locked in the test set; an ordinary email is refused as a planted value; a plain hash with no planted value is listed as "not checked"; a 10 GB dump is read in under 500 MB of memory; no cell contents appear in any output, log or error; and the reader survives 24 CPU-hours of fuzzing without a crash.
+**Done when** each check finds every planted leak and is silent on every clean case in the test set; false findings on the Step 0 dumps are counted and published; number and ID columns are never suggested as locked in the test set; an ordinary email is refused as a planted value; a plain hash with no planted value is listed as "not checked"; a 10 GB dump is read in under 500 MB of memory; no cell contents appear in any output, log or error; the same dump gives the same findings from a file and from standard input, and a test shows that no temporary file is written; and the reader survives 24 CPU-hours of fuzzing without a crash.
 
 ### M2. The locked folder reader
 - [ ] Readers for rclone crypt and gocryptfs folders, without the password
